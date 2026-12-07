@@ -2,6 +2,8 @@ package com.sweetshare.auth;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -28,7 +30,8 @@ class AuthControllerTest {
 
     @Test
     void userCanRegister() throws Exception {
-        String body = jsonMapper.writeValueAsString(new RegisterRequest("SteVen@X.com", "sTevEn", "Password123"));
+        String body = jsonMapper
+                .writeValueAsString(new RegisterRequest("SteVen@X.com", "sTevEn", "Password123"));
         mockMvc.perform(
                 post("/api/v1/auth/register")
                         .with(csrf())
@@ -49,7 +52,8 @@ class AuthControllerTest {
 
     @Test
     void userCanOnlyRegisterOnce() throws Exception {
-        String body = jsonMapper.writeValueAsString(new RegisterRequest("SteVen@X.com", "sTevEn", "Password123"));
+        String body = jsonMapper
+                .writeValueAsString(new RegisterRequest("SteVen@X.com", "sTevEn", "Password123"));
 
         register(body)
                 .andExpect(status().isCreated())
@@ -63,7 +67,8 @@ class AuthControllerTest {
 
     @Test
     void invalidEmail() throws Exception {
-        String body = jsonMapper.writeValueAsString(new RegisterRequest("not-an-email", "sTevEn", "Password123"));
+        String body = jsonMapper
+                .writeValueAsString(new RegisterRequest("not-an-email", "sTevEn", "Password123"));
 
         register(body)
                 .andExpect(status().isBadRequest())
@@ -74,7 +79,8 @@ class AuthControllerTest {
 
     @Test
     void invalidUsername() throws Exception {
-        String body = jsonMapper.writeValueAsString(new RegisterRequest("SteVen@X.com", "ste ven", "Password123"));
+        String body = jsonMapper
+                .writeValueAsString(new RegisterRequest("SteVen@X.com", "ste ven", "Password123"));
 
         register(body)
                 .andExpect(status().isBadRequest())
@@ -91,5 +97,19 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.error.details[0].field").value("password"));
+    }
+
+    @Test
+    void invalidJson() throws Exception {
+        register("{\"email\": oops").andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("MALFORMED_REQUEST"));
+    }
+
+    @Test
+    void invalidMethod() throws Exception {
+        mockMvc.perform(
+                get("/api/v1/auth/register"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error.code").value("METHOD_NOT_ALLOWED"));
     }
 }

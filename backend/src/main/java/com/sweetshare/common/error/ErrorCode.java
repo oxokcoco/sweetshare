@@ -9,7 +9,7 @@ public enum ErrorCode {
 
     EMAIL_TAKEN(HttpStatus.CONFLICT, "Email is already registered"),
     USERNAME_TAKEN(HttpStatus.CONFLICT, "Username is already taken"),
-    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Request validation failed")
+    VALIDATION_FAILED(HttpStatus.BAD_REQUEST, "Request validation failed"),
 
     MALFORMED_REQUEST(HttpStatus.BAD_REQUEST, "Malformed request body"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
